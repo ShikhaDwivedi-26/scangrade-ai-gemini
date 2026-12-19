@@ -1,0 +1,20 @@
+rules_version = '2';
+// All writes go through the ScanGrade server (Firebase Admin SDK, which bypasses
+// these rules after doing its own ownership checks). Browsers may only READ a
+// teacher's own records, and nothing can be written directly from a browser.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(data) {
+      return request.auth != null && data.teacherId == request.auth.uid;
+    }
+    match /teachers/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /{collection}/{docId} {
+      allow read: if collection in ['exams', 'students', 'submissions', 'evaluations', 'results', 'audit', 'usage']
+                  && isOwner(resource.data);
+      allow write: if false;
+    }
+  }
+}

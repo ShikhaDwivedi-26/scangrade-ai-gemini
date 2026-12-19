@@ -1,0 +1,10 @@
+rules_version = '2';
+// Answer-sheet images are private. Browsers never read or write the bucket
+// directly; the server streams an image only to the teacher who owns it.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
